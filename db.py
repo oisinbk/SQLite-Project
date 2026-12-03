@@ -23,23 +23,11 @@ def query(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> pd.DataFram
     return pd.read_sql_query(sql, conn, params=params)
 
 
-def init_db(with_sample_data: bool = True) -> None:
-    """Create the database file and tables from schema.sql."""
+def init_db() -> None:
+    """Create the database file and apply schema.sql."""
     DB_PATH.parent.mkdir(exist_ok=True)
     with connect() as conn:
         conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
-        empty = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0] == 0
-        if with_sample_data and empty:
-            conn.executemany(
-                "INSERT INTO products (name, category, price) VALUES (?, ?, ?)",
-                [
-                    ("Laptop", "Electronics", 899.0),
-                    ("Headphones", "Electronics", 59.9),
-                    ("Desk Chair", "Furniture", 149.0),
-                    ("Bookshelf", "Furniture", 79.5),
-                    ("Coffee Beans", "Groceries", 12.0),
-                ],
-            )
 
 
 if __name__ == "__main__":
