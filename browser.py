@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import streamlit as st
 
+from table_style import show_table
 from streamlit_db import run_query
 
 MAX_ROWS_SHOWN = 1000
@@ -161,7 +162,7 @@ def show_filtered_table(filters: Filters) -> None:
             f"Showing the first {MAX_ROWS_SHOWN:,}. "
             "Filter by participant or days to narrow it down."
         )
-    st.dataframe(rows, width="stretch", hide_index=True, height=600)
+    show_table(rows, width="stretch", height=600)
 
 
 def render_page() -> None:

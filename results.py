@@ -6,6 +6,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from table_style import show_table
 from streamlit_db import read_query_file, run_query_file
 
 BAR_COLOR = "#257de0"
@@ -49,7 +50,7 @@ class Analysis(ABC):
 
     def show_details(self, result: pd.DataFrame) -> None:
         with st.expander("Result table"):
-            st.dataframe(result, hide_index=True)
+            show_table(result)
         with st.expander("SQL"):
             st.code(read_query_file(self.query_name), language="sql")
 

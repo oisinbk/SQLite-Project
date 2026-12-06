@@ -7,6 +7,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from table_style import show_table
 from streamlit_db import read_query_file, run_query
 
 BAR_COLOR = "#257de0"  # same blue as the bars on the Results page
@@ -98,7 +99,7 @@ def show_night_charts(nights: pd.DataFrame) -> None:
 
 def show_details(nights: pd.DataFrame, participant_id: int) -> None:
     with st.expander("Result table"):
-        st.dataframe(nights, hide_index=True)
+        show_table(nights)
     with st.expander("SQL"):
         st.caption(
             f"Each `?1` is filled in with participant id {participant_id} by SQLite itself "
