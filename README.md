@@ -2,14 +2,16 @@
 
 **Live app: https://sleep-study-sql.streamlit.app**
 
+![Results page](docs/results.png)
+
 A small research database and web app built to practise SQL and database design.
 It models a two-week sleep study: every morning, students log last night's sleep,
 rate their sleep quality and mood, and take two short reaction-time tests.
 
 > **The data is simulated.** No real people took part. `generate_data.py` creates
 > 1,000 participants over 14 mornings, with effects planted on purpose (e.g. less
-> sleep → slower reactions) and realistic mess (skipped days, dropouts, guess presses),
-> so the analyses can check that they find them again.
+> sleep → slower reactions) and realistic mess (skipped days, dropouts, anticipation
+> presses under 120 ms), so the analyses can check that they find them again.
 
 ## What's in the app
 
@@ -19,6 +21,10 @@ rate their sleep quality and mood, and take two short reaction-time tests.
 | Results | Four analyses, each with its chart, result table and the SQL behind it |
 | Participant | One participant's 14 nights: sleep, mood and reaction time |
 | SQL playground | Run your own `SELECT` against the data (read-only, limited) |
+
+Example finding, recovered from the simulated data: last night's sleep alone predicts
+reaction time better (r = 0.55, about 21 ms slower per hour of sleep debt) than the last 3 nights
+summed (r = 0.32).
 
 ## SQL and database highlights
 
@@ -47,7 +53,7 @@ Needs [uv](https://docs.astral.sh/uv/).
 
 ```
 uv sync
-uv run python generate_data.py
+uv run python generate_data.py   # optional: the app creates the database on first start
 uv run streamlit run app.py
 uv run pytest
 ```
@@ -61,5 +67,7 @@ uv run pytest
 | `db.py` | Connecting to SQLite (read-write and read-only) |
 | `queries/` | The analysis SQL, one file per question |
 | `app.py` | Page menu; the pages are `browser.py`, `results.py`, `participant.py`, `playground.py` |
+| `streamlit_db.py` | The pages' shared, cached database access; generates the database if it's missing |
+| `table_style.py` | One look for all result tables: readable column labels, at most 2 decimals |
 | `safe_query.py` | The SQL playground's safety limits |
 | `tests/` | pytest suite |
