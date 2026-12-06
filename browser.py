@@ -19,7 +19,7 @@ from the last week of semester B into the exam period (exams from day 8).
 Right after waking up, in one sitting, they:
 
 1. **Logged last night's sleep**: when they fell asleep and when they woke up.
-2. **Answered two questions** (1–10): *How well did you sleep?* and *How is your mood?*
+2. **Answered two questions** (1 to 10): *How well did you sleep?* and *How is your mood?*
 3. **Physical reaction time** (5 trials): a black button on the screen turns red
    at a random moment; press it as fast as possible. Presses under 120 ms count as guesses.
 4. **Cognitive reaction time** (3 problems): solve an arithmetic problem
@@ -117,8 +117,8 @@ def build_where_clause(filters: Filters) -> tuple[str, tuple]:
 
 
 def show_intro() -> None:
-    st.title("Sleep Study – Data Browser")
-    st.caption("Simulated data · 1000 students · 14 mornings (28 Jun – 11 Jul 2026)")
+    st.title("Sleep Study: Data Browser")
+    st.caption("Simulated data · 1000 students · 14 mornings (28 Jun to 11 Jul 2026)")
     with st.expander("About the study"):
         st.markdown(ABOUT_THE_STUDY)
 
@@ -155,7 +155,7 @@ def show_filtered_table(filters: Filters) -> None:
         params,
     )
 
-    st.subheader(f"{table.name} — {total_rows:,} rows")
+    st.subheader(f"{table.name}: {total_rows:,} rows")
     if total_rows > MAX_ROWS_SHOWN:
         st.caption(
             f"Showing the first {MAX_ROWS_SHOWN:,}. "

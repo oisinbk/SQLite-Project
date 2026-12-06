@@ -63,7 +63,7 @@ class WithinPersonSleepVsReactionTime(Analysis):
     def show_findings(self, result: pd.DataFrame) -> None:
         much_less_sleep = result.iloc[0]  # first row: over 2 h less than usual
         st.markdown(
-            f"**Yes.** After a night over 2 hours shorter than their own usual, the same person "
+            f"After a night over 2 hours shorter than their own usual, the same person "
             f"reacts **{much_less_sleep['avg_rt_vs_usual_ms']:.0f} ms slower** than their own "
             "average. Comparing each person to themselves removes individual differences "
             "(some people are just faster, or just sleep less)."
@@ -101,14 +101,14 @@ class RollingSleepDebtVsReactionTime(Analysis):
     def show_findings(self, result: pd.DataFrame) -> None:
         last_night, last_three_nights = result.iloc[0], result.iloc[1]
         st.markdown(
-            "**No, last night matters most.** A hypothesis the data rejected: adding up the "
+            "Last night matters most. A hypothesis the data rejected: adding up the "
             "last 3 nights predicts reaction time *worse* than last night on its own."
         )
         tiles = st.columns(2)
         self.show_predictor_tile(tiles[0], "Last night only", last_night)
         self.show_predictor_tile(tiles[1], "Last 3 nights summed", last_three_nights)
         st.caption(
-            "Correlation with reaction time (0 = none, 1 = perfect). "
+            "Correlation with reaction time (from -1 to 1; 0 = no relationship). "
             f"Both use the same {int(last_night['mornings']):,} mornings "
             "that had all 3 previous nights logged."
         )
@@ -135,7 +135,7 @@ class LateSleepersSleepQuality(Analysis):
 
     def show_findings(self, result: pd.DataFrame) -> None:
         st.markdown(
-            "**Yes.** Within every sleep-length band, the later people fell asleep, "
+            "Within every sleep-length band, the later people fell asleep, "
             "the lower they rated their sleep quality."
         )
         st.altair_chart(self.build_chart(result), width="stretch")
