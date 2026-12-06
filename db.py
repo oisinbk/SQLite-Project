@@ -11,11 +11,23 @@ SCHEMA_PATH = PROJECT_DIR / "schema.sql"
 
 
 def connect() -> sqlite3.Connection:
-    """Open the database with the settings every connection needs."""
+    """Open the database for reading and writing, with the settings every
+    writing connection needs."""
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL;")  # readers don't block writers
     conn.execute("PRAGMA foreign_keys=ON;")  # SQLite has them OFF by default
     return conn
+
+
+def connect_read_only() -> sqlite3.Connection:
+    """Open the database for reading only: SQLite itself rejects any write
+    ("attempt to write a readonly database")."""
+    if not DB_PATH.exists():  # mode=ro can't create the file
+        raise FileNotFoundError(
+            f"{DB_PATH} not found. Run `uv run python generate_data.py` first."
+        )
+    # mode=ro is a URI option, so the path is passed as a file: URI.
+    return sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri=True, check_same_thread=False)
 
 
 def query(conn: sqlite3.Connection, sql: str, params: tuple = ()) -> pd.DataFrame:

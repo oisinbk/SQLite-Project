@@ -4,10 +4,10 @@ A Streamlit app backed by a SQLite database.
 
 | File | What it's for |
 |---|---|
-| `schema.sql` | Your tables and indexes (SQL) |
+| `schema.sql` | Your tables, indexes and views (SQL) |
 | `db.py` | Connecting to SQLite and running queries |
 | `app.py` | The Streamlit web page |
-| `data/app.db` | The database file (created automatically, not committed to git) |
+| `data/app.db` | The database file (created by `generate_data.py`, not committed to git; the app only reads it) |
 
 ## Run it
 

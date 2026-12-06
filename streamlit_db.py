@@ -1,4 +1,5 @@
-"""Database access shared by the app's pages, cached by Streamlit."""
+"""Database access shared by the app's pages, cached by Streamlit.
+The app only reads: generate_data.py is the one script that writes."""
 
 import sqlite3
 from pathlib import Path
@@ -13,8 +14,7 @@ QUERIES_DIR = Path(__file__).parent / "queries"
 
 @st.cache_resource  # one shared connection, not a new one on every rerun
 def get_connection() -> sqlite3.Connection:
-    db.init_db()
-    return db.connect()
+    return db.connect_read_only()
 
 
 @st.cache_data  # the same SQL with the same params is run only once

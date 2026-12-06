@@ -69,9 +69,9 @@ TABLES = [
         label="Daily logs",
         select_sql="""
             SELECT participant_id, day, fell_asleep, woke_up,
-                   ROUND((julianday(woke_up) - julianday(fell_asleep)) * 24, 2) AS hours_slept,
+                   ROUND(sleep_hours, 2) AS hours_slept,
                    sleep_quality, mood
-            FROM daily_logs""",
+            FROM sleep_per_night""",  # daily_logs + sleep_hours (a view, see schema.sql)
         participant_column="participant_id",
         order_by="participant_id, day",
         has_day=True,

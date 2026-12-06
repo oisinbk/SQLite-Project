@@ -1,4 +1,4 @@
--- Database structure. Define your tables and indexes here,
+-- Database structure. Define your tables, indexes and views here,
 -- then run:  uv run python db.py
 -- (it creates data/app.db and applies this file).
 --
@@ -56,3 +56,30 @@ CREATE TABLE IF NOT EXISTS cognitive_rt (
     -- no answer <=> timed out
     CHECK ((given_answer IS NULL) = (rt_ms IS NULL))
 ) STRICT;
+
+-- Views: logic that several queries share, written once.
+
+-- One row per logged night, with its length in hours.
+CREATE VIEW IF NOT EXISTS sleep_per_night AS
+SELECT participant_id,
+       day,
+       fell_asleep,
+       woke_up,
+       (julianday(woke_up) - julianday(fell_asleep)) * 24 AS sleep_hours,
+       sleep_quality,
+       mood
+FROM daily_logs;
+
+-- Average physical reaction time per morning. Guess presses (< 120 ms) and
+-- missed presses (NULL) are left out.
+CREATE VIEW IF NOT EXISTS reaction_time_per_morning AS
+SELECT participant_id,
+       day,
+       AVG(rt_ms) AS avg_rt_ms
+FROM physical_rt
+WHERE rt_ms >= 120
+GROUP BY participant_id, day;
+
+-- Covering index for reaction_time_per_morning: every column it reads, in GROUP BY order,
+-- so SQLite never looks up the table rows. Query plans: queries/performance.md.
+CREATE INDEX IF NOT EXISTS physical_rt_by_morning ON physical_rt (participant_id, day, rt_ms);

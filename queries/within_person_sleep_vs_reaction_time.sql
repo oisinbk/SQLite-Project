@@ -1,35 +1,27 @@
 -- Is a person slower after nights they slept less than their own usual amount?
 -- Sleep and reaction time are both measured as differences from each person's own average.
 -- Guess presses (< 120 ms) are excluded.
+-- Views used (defined in schema.sql): sleep_per_night, reaction_time_per_morning.
 
 WITH
-reaction_time_per_morning AS (
+sleep_with_usual AS (
     SELECT participant_id,
            day,
-           AVG(rt_ms) AS avg_rt_ms
-    FROM physical_rt
-    WHERE rt_ms >= 120
-    GROUP BY participant_id, day
-),
-sleep_per_night AS (
-    SELECT participant_id,
-           day,
-           (JULIANDAY(woke_up) - JULIANDAY(fell_asleep)) * 24 AS sleep_hours,
-           AVG((JULIANDAY(woke_up) - JULIANDAY(fell_asleep)) * 24)
-               OVER (PARTITION BY participant_id)             AS usual_sleep_hours
-    FROM daily_logs
+           sleep_hours,
+           AVG(sleep_hours) OVER (PARTITION BY participant_id) AS usual_sleep_hours
+    FROM sleep_per_night
 ),
 compared_to_usual AS (
-    SELECT sleep_per_night.participant_id,
-           sleep_per_night.day,
-           sleep_per_night.sleep_hours - sleep_per_night.usual_sleep_hours AS sleep_vs_usual_hours,
+    SELECT sleep_with_usual.participant_id,
+           sleep_with_usual.day,
+           sleep_with_usual.sleep_hours - sleep_with_usual.usual_sleep_hours AS sleep_vs_usual_hours,
            reaction_time_per_morning.avg_rt_ms
                - AVG(reaction_time_per_morning.avg_rt_ms)
                      OVER (PARTITION BY reaction_time_per_morning.participant_id) AS rt_vs_usual_ms
-    FROM sleep_per_night
+    FROM sleep_with_usual
     JOIN reaction_time_per_morning
-           ON reaction_time_per_morning.participant_id = sleep_per_night.participant_id
-          AND reaction_time_per_morning.day            = sleep_per_night.day
+           ON reaction_time_per_morning.participant_id = sleep_with_usual.participant_id
+          AND reaction_time_per_morning.day            = sleep_with_usual.day
 )
 SELECT CASE
            WHEN sleep_vs_usual_hours < -2 THEN '1) over 2 h less than usual'

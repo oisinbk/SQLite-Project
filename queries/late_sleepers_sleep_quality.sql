@@ -1,13 +1,14 @@
 -- Do people who fall asleep later rate their sleep quality lower, even at the same sleep duration?
 -- Rows = sleep duration, columns = bedtime, cells = average sleep quality (1-10).
 -- Nights with an unanswered sleep quality question are left out.
+-- View used (defined in schema.sql): sleep_per_night.
 
 WITH
 answered_nights AS (
-    SELECT (JULIANDAY(woke_up) - JULIANDAY(fell_asleep)) * 24 AS sleep_hours,
-           TIME(fell_asleep)                                  AS bedtime,
+    SELECT sleep_hours,
+           TIME(fell_asleep) AS bedtime,
            sleep_quality
-    FROM daily_logs
+    FROM sleep_per_night
     WHERE sleep_quality IS NOT NULL
 ),
 grouped_nights AS (

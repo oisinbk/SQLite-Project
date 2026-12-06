@@ -2,32 +2,24 @@
 -- Sleep debt for a night = hours slept below the person's own usual (a longer night pays debt back).
 -- Reaction time is measured as the difference from each person's own average.
 -- Guess presses (< 120 ms) are excluded.
+-- Views used (defined in schema.sql): sleep_per_night, reaction_time_per_morning.
 -- Only mornings with all 3 previous nights logged are used, for both predictors: a frame that
 -- spans a missing night (or study days 1-2) would add up fewer nights.
 -- correlation_with_rt: -1 to 1, higher = more debt goes with slower reactions.
 
 WITH
-reaction_time_per_morning AS (
+sleep_with_usual AS (
     SELECT participant_id,
            day,
-           AVG(rt_ms) AS avg_rt_ms
-    FROM physical_rt
-    WHERE rt_ms >= 120
-    GROUP BY participant_id, day
-),
-sleep_per_night AS (
-    SELECT participant_id,
-           day,
-           (JULIANDAY(woke_up) - JULIANDAY(fell_asleep)) * 24 AS sleep_hours,
-           AVG((JULIANDAY(woke_up) - JULIANDAY(fell_asleep)) * 24)
-               OVER (PARTITION BY participant_id)             AS usual_sleep_hours
-    FROM daily_logs
+           sleep_hours,
+           AVG(sleep_hours) OVER (PARTITION BY participant_id) AS usual_sleep_hours
+    FROM sleep_per_night
 ),
 debt_per_night AS (
     SELECT participant_id,
            day,
            usual_sleep_hours - sleep_hours AS last_night_debt_hours
-    FROM sleep_per_night
+    FROM sleep_with_usual
 ),
 rolling_debt AS (
     SELECT participant_id,

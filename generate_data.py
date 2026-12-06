@@ -335,10 +335,14 @@ def generate() -> StudyData:
 
 
 def recreate_tables() -> None:
-    """Drop the tables and create them again from schema.sql.
-    (CREATE TABLE IF NOT EXISTS would skip tables that already exist,
-    so schema.sql changes would not be applied.)"""
+    """Drop the views and tables and create them again from schema.sql.
+    (CREATE ... IF NOT EXISTS would skip ones that already exist,
+    so schema.sql changes would not be applied.)
+    A table's indexes are dropped together with the table."""
     with db.connect() as conn:
+        views = conn.execute("SELECT name FROM sqlite_schema WHERE type = 'view'").fetchall()
+        for (view,) in views:
+            conn.execute(f"DROP VIEW {view}")
         for table in TABLES_CHILDREN_FIRST:
             conn.execute(f"DROP TABLE IF EXISTS {table}")
     db.init_db()
