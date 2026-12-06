@@ -13,3 +13,6 @@ wheels/
 data/*.db
 data/*.db-*
 
+
+# Personal study notes
+cheat-sheet.md
