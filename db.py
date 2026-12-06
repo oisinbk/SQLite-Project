@@ -13,6 +13,7 @@ SCHEMA_PATH = PROJECT_DIR / "schema.sql"
 def connect() -> sqlite3.Connection:
     """Open the database for reading and writing, with the settings every
     writing connection needs."""
+    DB_PATH.parent.mkdir(exist_ok=True)  # data/ is not in git, so a fresh server lacks it
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL;")  # readers don't block writers
     conn.execute("PRAGMA foreign_keys=ON;")  # SQLite has them OFF by default
