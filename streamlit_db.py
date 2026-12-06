@@ -1,5 +1,6 @@
 """Database access shared by the app's pages, cached by Streamlit.
-The app only reads: generate_data.py is the one script that writes."""
+The app only reads: generate_data.py is the one script that writes. On a fresh
+server (e.g. the hosted app) the database doesn't exist yet, so it is generated once."""
 
 import sqlite3
 from pathlib import Path
@@ -8,12 +9,15 @@ import pandas as pd
 import streamlit as st
 
 import db
+import generate_data
 
 QUERIES_DIR = Path(__file__).parent / "queries"
 
 
 @st.cache_resource  # one shared connection, not a new one on every rerun
 def get_connection() -> sqlite3.Connection:
+    if not db.DB_PATH.exists():
+        generate_data.main()
     return db.connect_read_only()
 
 
