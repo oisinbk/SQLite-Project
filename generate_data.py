@@ -82,11 +82,11 @@ def make_night(p, day, prev_dur):
     r = random.random()
     if r < (0.04 if exam else 0.02):  # all-nighter
         bed += 2.0
-        dur = random.uniform(0.5, 3.0)
+        dur = random.uniform(1.0, 3.0)
     elif (prev_dur is not None and prev_dur < 4 and r < 0.35) or r < 0.03:  # crash sleep
         dur = random.uniform(10, 12)
 
-    dur = clip(dur, 0.5, 12.5)
+    dur = clip(dur, 1.05, 12.5)  # schema allows 1-14 h; margin for rounding to minutes
     midnight = datetime.combine(morning, datetime.min.time())
     fell = midnight + timedelta(hours=bed)  # negative bed -> evening of the day before
     woke = fell + timedelta(hours=dur)
@@ -189,11 +189,14 @@ def generate():
 
 def main():
     participants, logs, physical, cognitive = generate()
+    # Start fresh each run: drop the tables so schema.sql changes are applied
+    # (CREATE TABLE IF NOT EXISTS skips tables that already exist).
+    # Children first, because of the foreign keys.
+    with db.connect() as conn:
+        for table in ["physical_rt", "cognitive_rt", "daily_logs", "participants"]:
+            conn.execute(f"DROP TABLE IF EXISTS {table}")
     db.init_db()
     with db.connect() as conn:  # one transaction: all or nothing
-        # Start fresh each run. Children first, because of the foreign keys.
-        for table in ["physical_rt", "cognitive_rt", "daily_logs", "participants"]:
-            conn.execute(f"DELETE FROM {table}")
         conn.executemany("INSERT INTO participants VALUES (?, ?, ?)", participants)
         conn.executemany("INSERT INTO daily_logs VALUES (?, ?, ?, ?, ?, ?)", logs)
         conn.executemany("INSERT INTO physical_rt VALUES (?, ?, ?, ?)", physical)
