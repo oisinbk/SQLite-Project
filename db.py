@@ -5,15 +5,16 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).parent
-DB_PATH = ROOT / "data" / "app.db"
-SCHEMA_PATH = ROOT / "schema.sql"
+PROJECT_DIR = Path(__file__).parent
+DB_PATH = PROJECT_DIR / "data" / "app.db"
+SCHEMA_PATH = PROJECT_DIR / "schema.sql"
 
 
 def connect() -> sqlite3.Connection:
+    """Open the database with the settings every connection needs."""
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL;")  # readers don't block writers
-    conn.execute("PRAGMA foreign_keys=ON;")
+    conn.execute("PRAGMA foreign_keys=ON;")  # SQLite has them OFF by default
     return conn
 
 
