@@ -8,5 +8,6 @@ st.navigation(
     [
         st.Page("browser.py", title="Data browser", default=True),
         st.Page("results.py", title="Results"),
+        st.Page("participant.py", title="Participant"),
     ]
 ).run()
